@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- توكنز التصميم من حزمة تومة (tsmym-twm-jnby.html) -->
+    <color name="bg">#FFF6E9</color>
+    <color name="surface">#FFFFFF</color>
+    <color name="primary">#F97316</color>
+    <color name="primary_dark">#EA580C</color>
+    <color name="primary_soft">#FFE8D1</color>
+    <color name="disc">#FFE0BC</color>
+    <color name="text">#3A2A1E</color>
+    <color name="text_soft">#93765E</color>
+    <color name="line">#F0DFC6</color>
+    <color name="success">#22A35A</color>
+    <color name="danger">#E5484D</color>
+    <!-- أسماء قديمة مستخدمة في اللوج/الواجهة القديمة -->
+    <color name="beige">#FFF6E9</color>
+    <color name="cream">#FFFFFF</color>
+    <color name="cream2">#F0DFC6</color>
+    <color name="muted">#93765E</color>
+    <color name="olive">#3A2A1E</color>
+    <color name="olive_soft">#93765E</color>
+    <color name="red">#E5484D</color>
+    <color name="white">#FFFFFF</color>
+</resources>

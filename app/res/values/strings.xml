@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">تومة جانبي</string>
+    <string name="title">تومة جانبي</string>
+    <string name="subtitle">المكالمة بقت على الموبايل — من غير لينفون ومن غير باكتات</string>
+
+    <string name="status_idle">مش شغال</string>
+    <string name="status_armed">مستني مكالمة</string>
+    <string name="status_ringing">بيرن</string>
+    <string name="status_playing">بيتكلم</string>
+    <string name="status_error">مشكلة</string>
+
+    <string name="arm_on">شغّل الاستقبال</string>
+    <string name="arm_off">وقّف الاستقبال</string>
+    <string name="test_sound">جرّب الصوت</string>
+    <string name="check_relay">افحص الريلاي</string>
+    <string name="self_test">جرّب مكالمة</string>
+    <string name="live_toggle_off">المكالمة الحية: مقفولة — دوس تفتحها</string>
+    <string name="live_toggle_on">المكالمة الحية: مفتوحة</string>
+    <string name="live">مكالمة حية</string>
+    <string name="save">احفظ</string>
+    <string name="share_log">ابعت اللوج</string>
+    <string name="battery">خلي النظام ما يقفلوش</string>
+
+    <string name="answer">رد</string>
+    <string name="decline">رفض</string>
+    <string name="calling">تومة بيتصل…</string>
+    <string name="preparing">بينزّل الصوت…</string>
+    <string name="playing">تومة بيتكلم…</string>
+
+    <string name="settings">الإعدادات</string>
+    <string name="relay_url">عنوان الريلاي</string>
+    <string name="relay_key">مفتاح الريلاي</string>
+    <string name="poll_seconds">كل كام ثانية يسأل</string>
+    <string name="device_name">اسم الجهاز</string>
+    <string name="account">حساب المشروع</string>
+    <string name="log">آخر اللوج</string>
+    <string name="direct_call">اتصل بتومة (مباشر — من غير كمبيوتر)</string>
+    <string name="direct">مكالمة مباشرة</string>
+    <string name="gemini_key">مفتاح جيميني (بيتحفظ على السيرفر ومابيفضلش على الموبايل)</string>
+    <string name="gemini_key_save">احفظ المفتاح على السيرفر</string>
+    <string name="voice_name">صوت تومة (اسم بريفست من جيميني — Aoede افتراضيًا)</string>
+    <string name="voice_save">احفظ الصوت</string>
+    <string name="test_keys">اختبر المفاتيح (أي مفتاح عنده صلاحية Live)</string>
+</resources>

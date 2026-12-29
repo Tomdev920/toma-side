@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="TomaTheme" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/cream</item>
+        <item name="android:colorAccent">@color/olive</item>
+        <item name="android:colorPrimary">@color/olive</item>
+        <item name="android:colorPrimaryDark">@color/olive</item>
+        <item name="android:textColorPrimary">@color/olive</item>
+        <item name="android:statusBarColor">@color/cream</item>
+        <item name="android:navigationBarColor">@color/cream</item>
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
+
+    <style name="TomaCard">
+        <item name="android:background">@color/cream2</item>
+        <item name="android:padding">16dp</item>
+        <item name="android:layout_marginTop">10dp</item>
+    </style>
+
+    <style name="TomaLabel">
+        <item name="android:textColor">@color/muted</item>
+        <item name="android:textSize">12sp</item>
+    </style>
+
+    <style name="TomaValue">
+        <item name="android:textColor">@color/olive</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="TomaButton">
+        <item name="android:background">@color/olive</item>
+        <item name="android:textColor">@color/cream</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:padding">12dp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="TomaButtonGhost" parent="TomaButton">
+        <item name="android:background">@color/beige</item>
+        <item name="android:textColor">@color/olive</item>
+    </style>
+</resources>
