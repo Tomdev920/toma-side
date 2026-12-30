@@ -39,10 +39,12 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material.icons.outlined.ListAlt
+import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.ListAlt
 import androidx.compose.material.icons.rounded.MailOutline
@@ -350,6 +352,7 @@ fun TomaBottomBar(
             NavTab(AppScreen.HOME, R.string.nav_home, Icons.Rounded.Home, Icons.Outlined.Home, "nav_home"),
 
             NavTab(AppScreen.TASKS, R.string.nav_tasks, Icons.Rounded.ListAlt, Icons.Outlined.ListAlt, "nav_tasks"),
+            NavTab(AppScreen.LOG, R.string.nav_log, Icons.Rounded.History, Icons.Outlined.History, "nav_log"),
             NavTab(AppScreen.MESSAGES, R.string.nav_messages, Icons.Rounded.MailOutline, Icons.Outlined.MailOutline, "nav_messages"),
             NavTab(AppScreen.SETTINGS, R.string.nav_settings, Icons.Rounded.Tune, Icons.Outlined.Tune, "nav_settings")
         )
