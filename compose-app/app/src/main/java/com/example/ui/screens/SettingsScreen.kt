@@ -41,6 +41,9 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.example.ui.theme.TomaPrimaryDeep
+import androidx.compose.material.icons.rounded.TextFields
+import androidx.compose.runtime.remember
 import androidx.compose.ui.unit.sp
 import com.example.R
 import com.example.ui.SettingsSheet
@@ -59,6 +62,7 @@ fun SettingsScreen(
     state: TomaUiState,
     onOpenSheet: (SettingsSheet) -> Unit,
     onToggleAutoAnswer: (Boolean) -> Unit,
+    onPickFont: (String) -> Unit,
     onTestKeys: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -125,6 +129,11 @@ fun SettingsScreen(
                     checked = state.autoAnswer,
                     onCheckedChange = onToggleAutoAnswer,
                     testTag = "settings_auto_receive_switch"
+                )
+                SettingsDivider()
+                FontPickerRow(
+                    current = state.fontName,
+                    onPick = onPickFont
                 )
                 SettingsDivider()
                 SettingsRowItem(
@@ -254,5 +263,93 @@ private fun SettingsToggleRowItem(
             contentDescriptionText = title,
             modifier = Modifier.testTag(testTag)
         )
+    }
+}
+
+
+/** قسم «الخط»: كل خط مكتوب بخطه نفسه، والاختيار بيتطبق فورًا. */
+@Composable
+private fun FontPickerRow(current: String, onPick: (String) -> Unit) {
+    val expandedState = remember { androidx.compose.runtime.mutableStateOf(false) }
+    val expanded = expandedState.value
+    Column(modifier = Modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable { expandedState.value = !expandedState.value }
+                .padding(horizontal = 20.dp, vertical = 18.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(44.dp)
+                    .clip(CircleShape)
+                    .background(TomaPrimarySoft),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.TextFields,
+                    contentDescription = "الخط",
+                    tint = TomaPrimary,
+                    modifier = Modifier.size(22.dp)
+                )
+            }
+            Spacer(modifier = Modifier.width(16.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = "الخط",
+                    style = MaterialTheme.typography.titleMedium.copy(
+                        fontSize = 18.sp,
+                        fontWeight = FontWeight.SemiBold
+                    ),
+                    color = TomaText
+                )
+                Text(
+                    text = current,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = TomaTextSoft
+                )
+            }
+            Text(
+                text = if (expanded) "▲" else "▼",
+                style = MaterialTheme.typography.bodyMedium,
+                color = TomaTextSoft
+            )
+        }
+        if (expanded) {
+            Column(modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp)) {
+                com.example.ui.theme.TomaFontNames.forEach { name ->
+                    val selected = name == current
+                    val family = com.example.ui.theme.TomaFontFamilies[name]
+                        ?: com.example.ui.theme.Cairo
+                    Surface(
+                        shape = RoundedCornerShape(14.dp),
+                        color = if (selected) TomaPrimarySoft else TomaSurface,
+                        border = BorderStroke(1.dp, if (selected) TomaPrimary else TomaLine),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 4.dp)
+                            .clickable { onPick(name) }
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                text = name,
+                                fontFamily = family,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 18.sp,
+                                color = TomaText,
+                                modifier = Modifier.weight(1f)
+                            )
+                            if (selected) {
+                                Text("✓", color = TomaPrimaryDeep, fontWeight = FontWeight.Bold)
+                            }
+                        }
+                    }
+                }
+            }
+        }
     }
 }

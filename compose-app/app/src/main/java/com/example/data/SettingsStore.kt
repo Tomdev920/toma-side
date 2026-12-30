@@ -92,6 +92,9 @@ object SettingsStore {
 
     fun device(ctx: Context): String = get(ctx, "device", Build.MODEL ?: "android")
 
+    /** اسم الخط المختار (مفتاح من TomaFontFamilies). */
+    fun fontName(ctx: Context): String = get(ctx, "font_name", "Cairo").ifBlank { "Cairo" }
+
     fun voiceName(ctx: Context): String = get(ctx, "voice_name", DEFAULT_VOICE).ifBlank { DEFAULT_VOICE }
 
     fun volume(ctx: Context): Int = (get(ctx, "volume", "80").toIntOrNull() ?: 80).coerceIn(0, 100)

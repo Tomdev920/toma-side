@@ -44,12 +44,14 @@ val TomaShapes = Shapes(
 
 @Composable
 fun TomaSideTheme(
+    fontFamily: androidx.compose.ui.text.font.FontFamily = Cairo,
     content: @Composable () -> Unit
 ) {
+    val typography = androidx.compose.runtime.remember(fontFamily) { tomaTypography(fontFamily) }
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
         MaterialTheme(
             colorScheme = TomaLightColorScheme,
-            typography = TomaTypography,
+            typography = typography,
             shapes = TomaShapes,
             content = content
         )

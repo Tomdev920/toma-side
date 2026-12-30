@@ -12,6 +12,7 @@ import com.example.data.MessageStore
 import com.example.data.RelayClient
 import com.example.data.SettingsStore
 import com.example.data.TLog
+import com.example.ui.theme.TomaFontState
 import com.example.service.DirectCallService
 import com.example.service.RingPlayer
 import com.example.service.RingController
@@ -72,6 +73,7 @@ data class TomaUiState(
     val volume: Int = 80,
     val voiceName: String = SettingsStore.DEFAULT_VOICE,
     val autoAnswer: Boolean = false,
+    val fontName: String = "Cairo",
     val vibrate: Boolean = true,
     val relayUrl: String = SettingsStore.DEFAULT_RELAY,
     val relayKey: String = "",
@@ -196,6 +198,7 @@ class TomaViewModel(app: Application) : AndroidViewModel(app) {
                 volume = SettingsStore.volume(c),
                 voiceName = SettingsStore.voiceName(c),
                 autoAnswer = SettingsStore.autoAnswer(c),
+                fontName = SettingsStore.fontName(c),
                 vibrate = SettingsStore.vibrate(c),
                 relayUrl = SettingsStore.relayUrl(c),
                 relayKey = SettingsStore.relayKey(c),
@@ -566,6 +569,14 @@ class TomaViewModel(app: Application) : AndroidViewModel(app) {
 
     fun closeSheet() {
         _ui.update { it.copy(activeSheet = SettingsSheet.NONE) }
+    }
+
+    fun setFont(name: String) {
+        val c = ctx()
+        SettingsStore.set(c, "font_name", name)
+        TomaFontState.name = name
+        _ui.update { it.copy(fontName = name) }
+        showSnack("الخط اتغيّر: $name")
     }
 
     fun setAutoAnswer(enabled: Boolean) {

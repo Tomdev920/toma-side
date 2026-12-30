@@ -57,6 +57,7 @@ import com.example.ui.screens.MessagesScreen
 import com.example.ui.screens.SettingsScreen
 import com.example.ui.screens.TasksScreen
 import com.example.ui.theme.TomaBg
+import com.example.ui.theme.TomaFontState
 import com.example.ui.theme.TomaSideTheme
 import com.example.ui.theme.TomaText
 
@@ -75,8 +76,9 @@ class MainActivity : ComponentActivity() {
             c.isAppearanceLightStatusBars = true
             c.isAppearanceLightNavigationBars = true
         }
+        TomaFontState.name = com.example.data.SettingsStore.fontName(this)
         setContent {
-            TomaSideTheme {
+            TomaSideTheme(fontFamily = TomaFontState.family()) {
                 TomaSideApp(
                     notificationAction = pendingNotificationAction.value,
                     onConsumeNotificationAction = { pendingNotificationAction.value = null }
@@ -262,6 +264,7 @@ private fun TomaSideApp(
                             state = state,
                             onOpenSheet = { vm.openSheet(it) },
                             onToggleAutoAnswer = { vm.setAutoAnswer(it) },
+                            onPickFont = { vm.setFont(it) },
                             onTestKeys = { vm.testAllKeys() }
                         )
                         AppScreen.INCOMING -> IncomingCallScreen(
