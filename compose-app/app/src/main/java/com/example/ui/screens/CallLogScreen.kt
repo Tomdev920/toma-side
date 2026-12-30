@@ -53,9 +53,11 @@ import com.example.R
 import com.example.data.CallLogStore
 import com.example.ui.TomaViewModel
 import com.example.ui.theme.TomaDanger
+import com.example.ui.theme.TomaDangerText
 import com.example.ui.theme.TomaDangerSoft
 import com.example.ui.theme.TomaLine
 import com.example.ui.theme.TomaPrimary
+import com.example.ui.theme.TomaPrimaryDeep
 import com.example.ui.theme.TomaPrimarySoft
 import com.example.ui.theme.TomaSurface
 import com.example.ui.theme.TomaText
@@ -145,7 +147,7 @@ fun CallLogScreen(
                     )
                     if (calls.isNotEmpty()) {
                         DropdownMenuItem(
-                            text = { Text(stringResource(R.string.log_clear_all), color = TomaDanger) },
+                            text = { Text(stringResource(R.string.log_clear_all), color = TomaDangerText) },
                             onClick = {
                                 menuOpen = false
                                 onClearAll()
@@ -203,7 +205,7 @@ fun CallLogScreen(
                         onClick = onSimulateCall,
                         shape = RoundedCornerShape(999.dp),
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = TomaPrimary,
+                            containerColor = TomaPrimaryDeep,
                             contentColor = Color.White
                         ),
                         contentPadding = PaddingValues(horizontal = 28.dp, vertical = 14.dp),

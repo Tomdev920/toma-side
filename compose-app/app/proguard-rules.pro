@@ -29,3 +29,25 @@
 -keepclassmembers class * implements android.os.Parcelable { *; }
 -dontwarn okhttp3.**
 -dontwarn okio.**
+
+# كود التطبيق نفسه: محتفظ بيه كله (صغير، والحرق في المكتبات)
+-keep class com.example.** { *; }
+-keepclassmembers class com.example.** { *; }
+
+# okhttp / okio
+-dontwarn okhttp3.**
+-dontwarn okio.**
+-dontwarn org.conscrypt.**
+-dontwarn org.bouncycastle.**
+-dontwarn org.openjsse.**
+
+# coroutines
+-keepclassmembers class kotlinx.coroutines.** { volatile <fields>; }
+-dontwarn kotlinx.coroutines.**
+
+# Kotlin metadata (reflection على الكلاسات)
+-keepattributes RuntimeVisibleAnnotations,RuntimeVisibleParameterAnnotations,RuntimeVisibleTypeAnnotations,AnnotationDefault
+-keep class kotlin.Metadata { *; }
+
+# R8: تقليص بس من غير تحسين — أسرع بكتير وبيوصل لنفس الحجم تقريبًا
+-dontoptimize

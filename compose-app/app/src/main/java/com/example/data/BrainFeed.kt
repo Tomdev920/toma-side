@@ -2,6 +2,8 @@ package com.example.data
 
 import android.content.Context
 import okhttp3.Request
+import okhttp3.RequestBody.Companion.toRequestBody
+import okhttp3.MediaType.Companion.toMediaType
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -21,8 +23,18 @@ object BrainFeed {
         val createdAt: Long,
         val finishedAt: Long,
         val result: String,
-        val sources: List<Source>
+        val sources: List<Source>,
+        /**
+         * `target` زي ما السيرفر بيبعته: "desktop" لمهام الكمبيوتر،
+         * والحقل **غايب خالص** في مهام البحث.
+         */
+        val target: String = "",
+        /** السؤال اللي المنفّذ سأله لما المهمة محتاجة قرار (`state = needs_input`) */
+        val question: String = ""
     ) {
+        val isComputer: Boolean get() = target.equals("desktop", true)
+
+        val needsDecision: Boolean get() = state.equals("needs_input", true)
         val done: Boolean
             get() = state.equals("done", true) || state.equals("finished", true) ||
                 state.equals("completed", true)
@@ -102,7 +114,13 @@ object BrainFeed {
                     createdAt = ts(t.opt("created_at")),
                     finishedAt = ts(t.opt("finished_at")),
                     result = t.optString("result").ifEmpty { t.optString("search") },
-                    sources = src
+                    sources = src,
+                    target = t.optString("target"),
+                    question = t.optString("question").ifEmpty { t.optString("ask") }
+                        .ifEmpty { t.optString("prompt") }
+                        .ifEmpty { t.optString("needs") }
+                        .ifEmpty { t.optString("result") }
+                        .ifEmpty { t.optString("error") }
                 )
             )
         }
@@ -154,6 +172,38 @@ object BrainFeed {
             )
         }
         return out
+    }
+
+    /**
+     * POST /tasks/clear — بيمسح المنتهية (done/failed) ويسيب الشغالة واللي محتاج قرار.
+     * بيرجع true لو السيرفر قبل.
+     */
+    fun clearFinished(ctx: Context, target: String = ""): Boolean {
+        val key = SettingsStore.relayKey(ctx)
+        if (key.isEmpty()) {
+            TLog.line(ctx, "BRAIN", "tasks-clear", "nokey")
+            return false
+        }
+        return try {
+            val req = Request.Builder()
+                .url(BASE + "/tasks/clear" + if (target.isBlank()) "" else "?target=" + target)
+                .header("X-Toma-Key", key)
+                .post("{}".toRequestBody("application/json; charset=utf-8".toMediaType()))
+                .build()
+            NetworkClient.http.newCall(req).execute().use { resp ->
+                val body = resp.body?.string().orEmpty()
+                if (resp.isSuccessful) {
+                    TLog.line(ctx, "BRAIN", "tasks-clear", "sent | ${resp.code} | ${body.take(80)}")
+                    true
+                } else {
+                    TLog.line(ctx, "BRAIN", "tasks-clear", "failed | ${resp.code} | ${body.replace("\n", " ").take(100)}")
+                    false
+                }
+            }
+        } catch (e: Exception) {
+            TLog.line(ctx, "BRAIN", "tasks-clear", "failed | ${(e.message ?: e.javaClass.simpleName).take(100)}")
+            false
+        }
     }
 
     fun calls(ctx: Context): List<Call>? {

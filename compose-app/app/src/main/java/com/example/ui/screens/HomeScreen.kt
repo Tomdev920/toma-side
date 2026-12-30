@@ -148,7 +148,9 @@ fun HomeScreen(
                 else stringResource(R.string.action_enable_receive),
                 style = MaterialTheme.typography.labelLarge.copy(
                     fontSize = 20.sp,
-                    fontWeight = FontWeight.Bold
+                    fontWeight = FontWeight.Bold,
+                    // اللون من الـcontentColor بتاع الزرار، مش من الستايل (كان أبيض على أبيض)
+                    color = btnContent
                 )
             )
         }

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">تومة جانبي</string>
+    <string name="app_name">TOMA Agent</string>
     <string name="home_subtitle">صاحبك اللي بيتصل بيك لما يخلّص</string>
     <string name="action_enable_receive">فعّل الاستقبال</string>
     <string name="action_disable_receive">وقّف الاستقبال</string>

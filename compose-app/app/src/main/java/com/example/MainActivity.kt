@@ -9,6 +9,7 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.core.view.WindowCompat
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.tween
@@ -67,6 +68,13 @@ class MainActivity : ComponentActivity() {
         CrashHandler.install(this)
         handleCallIntent(intent)
         enableEdgeToEdge()
+        // شريط الحالة فوق كريمي، فلازم أيقونات غامقة (الساعة والواي فاي والبطارية)
+        // وإلا تطلع بيضاء على أبيض ومش باينة. نفس الحاجة للـnavigation bar.
+        runCatching {
+            val c = WindowCompat.getInsetsController(window, window.decorView)
+            c.isAppearanceLightStatusBars = true
+            c.isAppearanceLightNavigationBars = true
+        }
         setContent {
             TomaSideTheme {
                 TomaSideApp(

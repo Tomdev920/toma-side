@@ -71,10 +71,12 @@ import com.example.ui.TomaUiState
 import com.example.ui.components.TomaToggleSwitch
 import com.example.ui.theme.TomaBg
 import com.example.ui.theme.TomaDanger
+import com.example.ui.theme.TomaDangerText
 import com.example.ui.theme.TomaLine
 import com.example.ui.theme.TomaLogSurface
 import com.example.ui.theme.TomaLogText
 import com.example.ui.theme.TomaPrimary
+import com.example.ui.theme.TomaPrimaryDeep
 import com.example.ui.theme.TomaPrimaryDark
 import com.example.ui.theme.TomaPrimarySoft
 import com.example.ui.theme.TomaSuccess
@@ -267,7 +269,7 @@ private fun AudioSheetContent(
                     .fillMaxWidth()
                     .height(54.dp),
                 shape = RoundedCornerShape(16.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = TomaPrimary, contentColor = Color.White)
+                colors = ButtonDefaults.buttonColors(containerColor = TomaPrimaryDeep, contentColor = Color.White)
             ) {
                 Text(stringResource(R.string.settings_save), style = MaterialTheme.typography.labelLarge)
             }
@@ -357,7 +359,7 @@ private fun KeysSheetContent(
                     .fillMaxWidth()
                     .height(50.dp),
                 shape = RoundedCornerShape(16.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = TomaPrimary, contentColor = Color.White)
+                colors = ButtonDefaults.buttonColors(containerColor = TomaPrimaryDeep, contentColor = Color.White)
             ) {
                 Text("إضافة المفتاح", fontWeight = FontWeight.Bold)
             }
@@ -528,7 +530,7 @@ private fun RelaySheetContent(
                     .fillMaxWidth()
                     .height(54.dp),
                 shape = RoundedCornerShape(16.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = TomaPrimary, contentColor = Color.White)
+                colors = ButtonDefaults.buttonColors(containerColor = TomaPrimaryDeep, contentColor = Color.White)
             ) {
                 Text(stringResource(R.string.settings_save), style = MaterialTheme.typography.labelLarge)
             }
@@ -609,7 +611,7 @@ private fun LogSheetContent(
                     shape = RoundedCornerShape(14.dp),
                     border = BorderStroke(1.dp, TomaDanger.copy(alpha = 0.5f))
                 ) {
-                    Text("مسح", color = TomaDanger, fontWeight = FontWeight.Bold)
+                    Text("مسح", color = TomaDangerText, fontWeight = FontWeight.Bold)
                 }
                 Button(
                     onClick = {
@@ -622,7 +624,7 @@ private fun LogSheetContent(
                     },
                     modifier = Modifier.weight(1f).height(48.dp),
                     shape = RoundedCornerShape(14.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = TomaPrimary, contentColor = Color.White)
+                    colors = ButtonDefaults.buttonColors(containerColor = TomaPrimaryDeep, contentColor = Color.White)
                 ) {
                     Icon(Icons.Rounded.Share, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(modifier = Modifier.width(4.dp))
@@ -680,7 +682,7 @@ private fun KeyTestSheetContent(
                         .fillMaxWidth()
                         .height(50.dp),
                     shape = RoundedCornerShape(16.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = TomaPrimary, contentColor = Color.White)
+                    colors = ButtonDefaults.buttonColors(containerColor = TomaPrimaryDeep, contentColor = Color.White)
                 ) {
                     Text("تمام", style = MaterialTheme.typography.labelLarge)
                 }

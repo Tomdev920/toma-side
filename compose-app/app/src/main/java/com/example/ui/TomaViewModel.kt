@@ -456,12 +456,17 @@ class TomaViewModel(app: Application) : AndroidViewModel(app) {
         }
         if (active.relayCallId != null) {
             viewModelScope.launch(Dispatchers.IO) {
-                runCatching {
+                val r = runCatching {
                     RelayClient(SettingsStore.relayUrl(c), SettingsStore.relayKey(c))
-                        .state(active.relayCallId, "ended", "${active.elapsedSeconds}s")
-                    TLog.line(c, "SIDE", "call-end-relay", "sent | ${active.relayCallId}")
-                }.onFailure {
-                    TLog.line(c, "SIDE", "call-end-relay", "failed | ${active.relayCallId} | ${it.message ?: ""}")
+                        .endState(active.relayCallId, "${active.elapsedSeconds}s")
+                }.getOrElse { RelayClient.StateResult(false, "", it.message ?: "error") }
+                if (r.ok) {
+                    TLog.line(c, "SIDE", "call-end-relay", "sent | state=${r.value} | ${active.relayCallId}")
+                } else {
+                    TLog.line(
+                        c, "SIDE", "call-end-relay",
+                        "failed | tried=${r.value} | ${r.detail} | ${active.relayCallId}"
+                    )
                 }
                 // وللسيرفر كمان — المسار اللي بيقرأ منه تومة دلوقتي
                 BrainClient.endCall(c, active.message, "ui | ${active.elapsedSeconds}s", active.serverCallId)

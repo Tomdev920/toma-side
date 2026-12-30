@@ -2,6 +2,11 @@ package com.example.ui.screens
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -37,17 +42,22 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.data.BrainFeed
 import com.example.ui.theme.TomaDanger
+import com.example.ui.theme.TomaSuccessText
+import com.example.ui.theme.TomaDangerText
+import com.example.ui.theme.TomaDecision
 import com.example.ui.theme.TomaDangerSoft
 import com.example.ui.theme.TomaLine
 import com.example.ui.theme.TomaPrimary
@@ -91,35 +101,108 @@ fun TasksScreen(
         }
     }
 
+    // 0 = المهام (بحث)، 1 = الكمبيوتر. الفصل بيحصل من حقل النوع اللي السيرفر بيبعته.
+    var tab by rememberSaveable { mutableStateOf(0) }
+    var clearHint by remember { mutableStateOf("") }
     var openTask by remember { mutableStateOf<BrainFeed.Task?>(null) }
     openTask?.let { t ->
         TaskDetail(t) { openTask = null }
         return
     }
 
+    val scoped = tasks.filter { if (tab == 1) it.isComputer else !it.isComputer }
     val now = System.currentTimeMillis()
     val dayAgo = now - 24 * 60 * 60 * 1000L
-    val running = tasks.filter { it.running || it.state.equals("queued", true) }
-    val done = tasks.filter { it.done && it.finishedAt >= dayAgo }
-    val failed = tasks.filter { it.failed }
-    val waiting = tasks.filter { it.done && it.finishedAt == 0L }
+    val running = scoped.filter { it.running || it.state.equals("queued", true) }
+    val done = scoped.filter { it.done && it.finishedAt >= dayAgo }
+    val failed = scoped.filter { it.failed }
+    val waiting = scoped.filter { it.done && it.finishedAt == 0L }
     val scheduled = calls.scheduled
     val inCall = calls.active.isNotEmpty()
 
     Column(modifier = Modifier.fillMaxSize()) {
         Column(modifier = Modifier.padding(horizontal = 20.dp, vertical = 14.dp)) {
-            Text(
-                text = "المهام",
-                style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold),
-                color = TomaText
-            )
+            val ctx = LocalContext.current
+            val scope = rememberCoroutineScope()
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = "المهام",
+                    style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold),
+                    color = TomaText,
+                    modifier = Modifier.weight(1f)
+                )
+                // زرار واحد للقسمين: السيرفر بيمسح المنتهية من الاتنين مع بعض
+                Text(
+                    text = "مسح المنتهية",
+                    style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
+                    color = TomaPrimaryDeep,
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(999.dp))
+                        .clickable {
+                            // كل تاب بيمسح قسمه بس. ولو مفيش منتهية، منبعتش الطلب خالص.
+                            if (done.size + failed.size == 0) {
+                                clearHint = "مفيش منتهية في القسم ده"
+                            } else {
+                                clearHint = ""
+                                scope.launch {
+                                    val ok = withContext(Dispatchers.IO) {
+                                        BrainFeed.clearFinished(ctx, if (tab == 1) "desktop" else "search")
+                                    }
+                                    if (!ok) clearHint = "المسح ماحصلش — جرّب تاني"
+                                    onRefresh()
+                                }
+                            }
+                        }
+                        .padding(horizontal = 12.dp, vertical = 6.dp)
+                )
+            }
+            if (clearHint.isNotEmpty()) {
+                Text(
+                    text = clearHint,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = TomaTextSoft,
+                    modifier = Modifier.padding(top = 4.dp)
+                )
+            }
+            Spacer(modifier = Modifier.height(10.dp))
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(TomaSurface, RoundedCornerShape(999.dp))
+                    .padding(4.dp),
+                horizontalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                listOf("المهام", "الكمبيوتر").forEachIndexed { i, label ->
+                    val selected = tab == i
+                    Surface(
+                        shape = RoundedCornerShape(999.dp),
+                        color = if (selected) TomaPrimaryDeep else Color.Transparent,
+                        modifier = Modifier
+                            .weight(1f)
+                            .clickable { tab = i }
+                    ) {
+                        Text(
+                            text = label,
+                            style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
+                            color = if (selected) Color.White else TomaTextSoft,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(vertical = 10.dp)
+                        )
+                    }
+                }
+            }
             Spacer(modifier = Modifier.height(10.dp))
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 Counter("شغالة", running.size, TomaPrimary, Modifier.weight(1f))
-                Counter("خلصت", done.size, TomaSuccess, Modifier.weight(1f))
+                Counter("خلصت", done.size, TomaSuccessText, Modifier.weight(1f))
                 Counter("مجدولة", scheduled.size, TomaTextSoft, Modifier.weight(1f))
             }
         }
@@ -145,7 +228,7 @@ fun TasksScreen(
                                 Text(
                                     text = "مش قادر أجيب البيانات",
                                     style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
-                                    color = TomaDanger
+                                    color = TomaDangerText
                                 )
                                 Spacer(modifier = Modifier.height(8.dp))
                                 Button(
@@ -161,8 +244,8 @@ fun TasksScreen(
                     }
                 }
 
-                if (tasks.isEmpty() && scheduled.isEmpty() && calls.queue.isEmpty()) {
-                    item { EmptyLine("مفيش مهام دلوقتي") }
+                if (scoped.isEmpty() && scheduled.isEmpty() && calls.queue.isEmpty()) {
+                    item { EmptyLine(if (tab == 1) "مفيش مهام كمبيوتر دلوقتي" else "مفيش مهام دلوقتي") }
                 }
 
                 section("شغالة دلوقتي", running.isEmpty()) {
@@ -299,8 +382,8 @@ private fun stateLabel(t: BrainFeed.Task): String = when {
 
 private fun stateColor(t: BrainFeed.Task): Color = when {
     t.running || t.state.equals("queued", true) -> TomaPrimary
-    t.done -> TomaSuccess
-    t.failed -> TomaDanger
+    t.done -> TomaSuccessText
+    t.failed -> TomaDangerText
     else -> TomaTextSoft
 }
 

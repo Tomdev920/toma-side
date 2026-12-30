@@ -126,6 +126,35 @@ class RelayClient(private val base: String, private val key: String) {
         executeText(req)
     }
 
+    data class StateResult(val ok: Boolean, val value: String, val detail: String)
+
+    /**
+     * بلاغ نهاية المكالمة للريلاي.
+     * الريلاي بيرفض "ended" بـ400 (code=state)، فبنجرّب القيم اللي ممكن يقبلها
+     * بالترتيب ونوقف عند أول واحدة تنجح. الفشل مش بيكسر حاجة — بيتسجل وخلاص.
+     */
+    fun endState(id: String, note: String): StateResult {
+        var last = StateResult(false, "", "not-tried")
+        for (v in listOf("ended", "completed", "finished", "done", "closed")) {
+            val payload = JSONObject().put("state", v).put("note", note.take(300)).toString()
+            val req = requestBuilder("/api/v1/calls/$id/state")
+                .post(payload.toRequestBody(jsonMedia))
+                .build()
+            try {
+                NetworkClient.http.newCall(req).execute().use { resp ->
+                    val body = resp.body?.string().orEmpty()
+                    if (resp.isSuccessful) return StateResult(true, v, "ok")
+                    last = StateResult(false, v, "HTTP ${resp.code}: ${body.replace("\n", " ").take(120)}")
+                    // 401/404 مش هتتحل بإعادة المحاولة بقيمة تانية
+                    if (resp.code != 400) return last
+                }
+            } catch (e: Exception) {
+                last = StateResult(false, v, (e.message ?: e.javaClass.simpleName).take(120))
+            }
+        }
+        return last
+    }
+
     fun postTranscript(callId: String, turns: List<JSONObject>, endedIso: String) {
         val arr = JSONArray()
         turns.forEach { arr.put(it) }

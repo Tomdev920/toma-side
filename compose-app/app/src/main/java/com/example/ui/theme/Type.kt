@@ -79,7 +79,6 @@ val TomaTypography = Typography(
         fontWeight = FontWeight.Bold,
         fontSize = 17.sp,
         lineHeight = 22.sp,
-        color = TomaOnPrimary
     ),
     labelMedium = TextStyle(
         fontFamily = IbmPlexSansArabic,
