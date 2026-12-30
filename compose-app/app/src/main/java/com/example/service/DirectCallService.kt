@@ -83,9 +83,6 @@ class DirectCallService : Service() {
         private const val VAD_KEEPALIVE_MS = 800L
         /** ذيل البوابة بعد آخر صوت من تومة. */
         private const val GATE_TAIL_MS = 400L
-        // جلسة ميتة = مفيش بايت واحد راجع من الموديل (أو المايك واقف) للمدة دي
-        private const val STALL_MS = 9_000L
-        private const val STALL_COOLDOWN_MS = 20_000L
 
         private val _state = MutableStateFlow(DirectCallState())
         val state: StateFlow<DirectCallState> = _state.asStateFlow()
@@ -163,11 +160,6 @@ class DirectCallService : Service() {
     private var playThread: Thread? = null
     private val playbackQueue = ArrayBlockingQueue<ByteArray>(PLAYBACK_QUEUE_CAP)
     @Volatile private var lastModelAudioAt = 0L
-    // watchdog: آخر مرة وصل فيها صوت من الموديل / آخر مرة قريت بايتات من المايك
-    @Volatile private var lastModelBytesAt = 0L
-    @Volatile private var lastMicBytesAt = 0L
-    @Volatile private var lastStallAt = 0L
-    @Volatile private var stallRecoveries = 0
     @Volatile private var lastPlayedAt = 0L
     @Volatile private var lastMicReadAt = 0L
     @Volatile private var lastDiagAt = 0L
@@ -605,7 +597,6 @@ class DirectCallService : Service() {
                 }
                 is GeminiProtocol.Event.Audio -> {
                     lastModelAudioAt = System.currentTimeMillis()
-                    lastModelBytesAt = lastModelAudioAt
                     val level = pcmLevel(ev.pcm)
                     _state.value = _state.value.copy(
                         talking = true,
@@ -761,22 +752,6 @@ class DirectCallService : Service() {
             TLog.line(this, "AUDIO", "mode-change", "$lastAudioMode -> $mode")
             lastAudioMode = mode
         }
-        // watchdog: السوكيت OPEN والجلسة ميتة (مفيش صوت رايح ولا جاي) → جلسة جديدة
-        if (callMode != "file" && setupSentAt > 0 && wsOpen && running &&
-            now - lastStallAt > STALL_COOLDOWN_MS
-        ) {
-            val outSilent = if (lastModelBytesAt > 0) now - lastModelBytesAt else now - setupSentAt
-            val inSilent = if (lastMicBytesAt > 0) now - lastMicBytesAt else now - setupSentAt
-            if (outSilent >= STALL_MS || inSilent >= STALL_MS) {
-                lastStallAt = now
-                stallRecoveries += 1
-                TLog.line(
-                    this, "AUDIO", "stall",
-                    "out=${outSilent}ms | in=${inSilent}ms | tries=$stallRecoveries | ws=${if (wsOpen) "OPEN" else "CLOSED"}"
-                )
-                recoverStall(micDead = inSilent >= STALL_MS)
-            }
-        }
         val silentIn = now - lastMicReadAt
         val silentOut = if (lastPlayedAt == 0L) now - setupSentAt.coerceAtLeast(now) else now - lastPlayedAt
         if (silentIn > 2000L || silentOut > 2000L) {
@@ -809,50 +784,6 @@ class DirectCallService : Service() {
         }
     }
 
-    /**
-     * استرجاع جلسة معلّقة: نقفل الـws، نعيد المايك لو واقف، ونفتح جلسة جديدة
-     * بنفس الصوت ونفس الشخصية. الشاشة ما تتقفلش والمستخدم ما يتسابش في صمت.
-     */
-    private fun recoverStall(micDead: Boolean) {
-        if (!running) return
-        _state.value = _state.value.copy(statusText = "بيحاول يرجّع الصوت...")
-        Thread({
-            TLog.line(this, "AUDIO", "stall-recover", "start | mic=$micDead")
-            runCatching { webSocket?.close(1000, "stall") }
-            webSocket = null
-            wsOpen = false
-            retryAttempts = 0
-            runCatching { playbackQueue.clear() }
-            if (micDead) restartMic()
-            val keys = KeyPool.load(this)
-            val idx = KeyPool.firstUsable(keys, keyIndex)
-            if (idx < 0) {
-                TLog.line(this, "AUDIO", "stall-recover", "nokey")
-                return@Thread
-            }
-            keyIndex = idx
-            val now = System.currentTimeMillis()
-            setupSentAt = now
-            lastModelBytesAt = 0L
-            lastMicBytesAt = if (micDead) 0L else now
-            lastServerEventAt = now
-            openSession(keys[idx].key)
-            TLog.line(this, "AUDIO", "stall-recover", "reopened | key=${KeyPool.fingerprint(keys[idx].key)}")
-        }, "toma-stall").start()
-    }
-
-    /** إعادة إنشاء المايك من الصفر — لما `in` يفضل صفر يعني الـAudioRecord نفسه مات. */
-    private fun restartMic() {
-        runCatching { micThread?.interrupt() }
-        micThread = null
-        runCatching { audioRecord?.stop() }
-        runCatching { audioRecord?.release() }
-        audioRecord = null
-        runCatching { openAudio() }
-        startMicLoop()
-        TLog.line(this, "AUDIO", "stall-recover", "mic-restarted")
-    }
-
     private fun startMicLoop() {
         if (micThread != null) return
         micThread = Thread({
@@ -864,7 +795,6 @@ class DirectCallService : Service() {
                 val now = System.currentTimeMillis()
                 if (n > 0) {
                     lastMicReadAt = now
-                    lastMicBytesAt = now
                     lastRmsIn = pcmRms(buf, n)
                 } else if (n < 0) {
                     TLog.line(this, "AUDIO", "read-fail", "code=$n")

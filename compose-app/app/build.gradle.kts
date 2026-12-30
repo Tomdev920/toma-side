@@ -12,8 +12,8 @@ android {
     applicationId = "com.tamer.tomaside"
     minSdk = 24
     targetSdk = 36
-    versionCode = 55
-    versionName = "2.1.5"
+    versionCode = 56
+    versionName = "2.1.6"
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
