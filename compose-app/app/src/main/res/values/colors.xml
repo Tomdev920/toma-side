@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="toma_bg">#FFFFF6E9</color>
+    <color name="toma_surface">#FFFFFFFF</color>
+    <color name="toma_primary">#FFF97316</color>
+    <color name="toma_primary_dark">#FFEA580C</color>
+    <color name="toma_primary_soft">#FFFFE8D1</color>
+    <color name="toma_disc">#FFFFE0BC</color>
+    <color name="toma_text">#FF3A2A1E</color>
+    <color name="toma_text_soft">#FF93765E</color>
+    <color name="toma_line">#FFF0DFC6</color>
+    <color name="toma_success">#FF22A35A</color>
+    <color name="toma_danger">#FFE5484D</color>
+    <color name="white">#FFFFFFFF</color>
+    <color name="black">#FF000000</color>
+</resources>

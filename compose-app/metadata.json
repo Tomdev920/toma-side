@@ -1,0 +1,6 @@
+{
+  "name": "تومة جانبي",
+  "description": "تطبيق تومة جانبي لاستقبال المكالمات الصوتية المباشرة من الريلاي أو عبر جيميني لايف بواجهة عربية دافئة.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
